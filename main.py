@@ -1,59 +1,61 @@
 import streamlit as st
 import json
-import random
+import os
 from sentence_transformers import SentenceTransformer, util
 
-# Load the model once
-model = SentenceTransformer("all-MiniLM-L6-v2")
+# Load sentence transformer model with caching
+@st.cache_resource
+def load_model():
+    return SentenceTransformer("paraphrase-MiniLM-L3-v2")
 
-# Load translation data
-with open("data/translations.json", "r", encoding="utf-8") as f:
-    translations = json.load(f)
+model = load_model()
 
-# Session state setup
-if "current_index" not in st.session_state:
-    st.session_state.current_index = random.randint(0, len(translations) - 1)
-if "show_answer" not in st.session_state:
-    st.session_state.show_answer = False
-if "score" not in st.session_state:
-    st.session_state.score = None
+# Load translations from file
+def load_translations(file_path="data/translations.json"):
+    if not os.path.exists(file_path):
+        st.error("Translation file not found.")
+        return []
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-# Current item
-item = translations[st.session_state.current_index]
-japanese = item["japanese"]
-correct_english = item["english"]
+translations = load_translations()
+japanese_sentences = [entry["japanese"] for entry in translations]
 
-# App UI
-st.title("Japanese → English Translation Practice")
-st.subheader("Translate the following Japanese sentence into English:")
+st.title("🧠 Japanese to English Translation Practice")
 
-st.markdown(f"**{japanese}**")
+if not japanese_sentences:
+    st.warning("No translation data found.")
+    st.stop()
 
-user_input = st.text_input("Your English translation:")
+selected_japanese = st.selectbox("Select a Japanese sentence:", japanese_sentences)
+entry = next((e for e in translations if e["japanese"] == selected_japanese), None)
 
-if st.button("Check"):
-    st.session_state.show_answer = True
-    # Compute cosine similarity
-    emb_user = model.encode(user_input, convert_to_tensor=True)
-    emb_correct = model.encode(correct_english, convert_to_tensor=True)
-    similarity = util.cos_sim(emb_user, emb_correct).item()
-    st.session_state.score = similarity
+st.markdown("### 📝 Your English translation:")
+user_input = st.text_input("Type your translation here:")
 
-if st.session_state.show_answer:
-    st.markdown("---")
-    st.markdown(f"**Expected translation:** {correct_english}")
-    if st.session_state.score is not None:
-        score_pct = round(st.session_state.score * 100, 2)
-        st.markdown(f"**Similarity score:** {score_pct}%")
-        if score_pct > 90:
-            st.success("Excellent! ✅")
-        elif score_pct > 70:
-            st.info("Pretty good! 👍")
-        else:
-            st.warning("Not very close. Try again! ❗")
+# Button to show the reference translation(s)
+show_translation = st.button("Show correct translation")
 
-if st.button("Next"):
-    st.session_state.current_index = random.randint(0, len(translations) - 1)
-    st.session_state.show_answer = False
-    st.session_state.score = None
-    st.rerun()
+if show_translation:
+    st.markdown("### 📘 Correct Translation")
+    st.write(entry["english"])
+    if "alternatives" in entry:
+        st.markdown("### 🔄 Alternatives")
+        for alt in entry["alternatives"]:
+            st.write(alt)
+
+if user_input:
+    # Prepare embeddings for user input and reference sentences
+    all_refs = [entry["english"]] + entry.get("alternatives", [])
+    embeddings = model.encode([user_input] + all_refs, convert_to_tensor=True)
+    scores = util.pytorch_cos_sim(embeddings[0], embeddings[1:])
+
+    best_score = scores.max().item()
+    st.write(f"**Similarity score:** {best_score:.2f}")
+
+    if best_score > 0.8:
+        st.success("✅ Very close!")
+    elif best_score > 0.6:
+        st.info("🧐 Not bad, but try to get closer.")
+    else:
+        st.warning("❌ Quite different. Try rephrasing.")

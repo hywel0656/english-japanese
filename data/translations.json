@@ -1,14 +1,27 @@
 [
-  {
-    "japanese": "私は猫が好きです。",
-    "english": "I like cats."
-  },
-  {
-    "japanese": "彼女は本を読んでいます。",
-    "english": "She is reading a book."
-  },
-  {
-    "japanese": "私たちは公園に行きました。",
-    "english": "We went to the park."
-  }
+  { "japanese": "私は猫が好きです。", "english": "I like cats." },
+  { "japanese": "彼女は本を読んでいます。", "english": "She is reading a book." },
+  { "japanese": "私たちは公園に行きました。", "english": "We went to the park." },
+  { "japanese": "私は学生です。", "english": "I am a student.", "alternatives": ["I'm a student."] },
+  { "japanese": "今日は暑いですね。", "english": "It is hot today." },
+  { "japanese": "明日は雨が降るでしょう。", "english": "It will probably rain tomorrow." },
+  { "japanese": "犬が走っています。", "english": "A dog is running." },
+  { "japanese": "彼は映画を見るのが好きです。", "english": "He likes watching movies." },
+  { "japanese": "電車は何時に来ますか？", "english": "What time does the train come?" },
+  { "japanese": "私は毎朝コーヒーを飲みます。", "english": "I drink coffee every morning." },
+  { "japanese": "この料理はおいしいです。", "english": "This dish is delicious." },
+  { "japanese": "東京に住んでいます。", "english": "I live in Tokyo." },
+  { "japanese": "友達と話しています。", "english": "I am talking with my friends." },
+  { "japanese": "夏休みに旅行に行きます。", "english": "I will travel during summer vacation." },
+  { "japanese": "彼女はピアノを弾きます。", "english": "She plays the piano." },
+  { "japanese": "図書館で勉強しています。", "english": "I am studying at the library." },
+  { "japanese": "昨日は忙しかったです。", "english": "I was busy yesterday." },
+  { "japanese": "明日会いましょう。", "english": "Let's meet tomorrow." },
+  { "japanese": "この本は面白いです。", "english": "This book is interesting." },
+  { "japanese": "毎日ジョギングをします。", "english": "I jog every day." },
+  { "japanese": "夏は暑いですが冬は寒いです。", "english": "Summer is hot, but winter is cold." },
+  { "japanese": "新しい仕事を始めました。", "english": "I started a new job." },
+  { "japanese": "今晩映画館に行きます。", "english": "I am going to the cinema tonight." },
+  { "japanese": "兄は医者です。", "english": "My older brother is a doctor." },
+  { "japanese": "雨が止みました。", "english": "The rain stopped." }
 ]
